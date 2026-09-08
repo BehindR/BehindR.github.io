@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Admin Panel - OSIS SMAN 3 Garut</title>
+  <link rel="icon" type="image/png" href="Osis.png">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .admin-container {
+      max-width: 420px;
+      margin: 60px auto;
+    }
+    .admin-input {
+      padding-left: 16px !important;
+    }
+    .text-center {
+      text-align: center;
+    }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-4 { margin-bottom: 16px; }
+    .mb-6 { margin-bottom: 24px; }
+    .mb-8 { margin-bottom: 32px; }
+    .w-full { width: 100%; }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="container header-container">
+      <div class="header-brand">
+        <img src="Osis.png" alt="Logo OSIS" class="brand-logo" width="40" height="40">
+        <div>
+          <h1 class="brand-title">Admin Panel</h1>
+          <p class="brand-subtitle">OSIS SMAN 3 Garut</p>
+        </div>
+      </div>
+      <div class="header-stats">
+        <a href="index.html" class="btn btn-outline">Kembali ke Beranda</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container main-content admin-container">
+    
+    <!-- Login View -->
+    <div class="data-card" id="loginView">
+      <div style="padding: 40px 32px;">
+        <h2 class="text-center mb-6" style="font-size: 1.5rem; font-weight: 700; color: var(--text-main);">Login Admin</h2>
+        
+        <div class="mb-4">
+          <label class="form-label">Username</label>
+          <div class="search-box w-full">
+            <input type="text" id="adminUser" class="admin-input" placeholder="Masukkan username" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="mb-6">
+          <label class="form-label">Password</label>
+          <div class="search-box w-full">
+            <input type="password" id="adminPass" class="admin-input" placeholder="Masukkan password">
+          </div>
+        </div>
+
+        <button id="btnLogin" class="btn btn-primary w-full">Login</button>
+        <p id="loginError" class="text-center" style="color: var(--danger-text); font-size: 0.875rem; margin-top: 16px; display: none;">Username atau password salah!</p>
+      </div>
+    </div>
+
+    <!-- Dashboard View -->
+    <div class="data-card" id="adminView" style="display: none;">
+      <div style="padding: 48px 32px;" class="text-center">
+        <div style="font-size: 4rem; margin-bottom: 24px;">📄</div>
+        <h2 class="mb-2" style="font-size: 1.25rem; font-weight: 700; color: var(--text-main);">Laporan Pelanggaran</h2>
+        <p class="mb-8" style="color: var(--text-muted); font-size: 0.95rem;">Download rekapitulasi data pelanggaran seluruh siswa dalam format PDF.</p>
+        
+        <a href="https://docs.google.com/spreadsheets/d/13_f7-l_Bg8vx8aq8qDtAT_og8PbBWZbpUkrrEZKTcrs/export?format=pdf&gid=1341214149&size=A4&portrait=false&fitw=true&top_margin=0.2300&bottom_margin=0.3937&left_margin=0.3937&right_margin=0.3937&gridlines=false&sheetnames=false&printtitle=false&pagenum=UNDEFINED" 
+           target="_blank" 
+           class="btn btn-primary mb-6" 
+           style="display: inline-flex; width: 100%; justify-content: center;">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right: 8px;">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Download PDF
+        </a>
+        <br>
+        <button id="btnLogout" class="btn btn-ghost">Keluar Admin</button>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    const btnLogin = document.getElementById('btnLogin');
+    const btnLogout = document.getElementById('btnLogout');
+    const loginView = document.getElementById('loginView');
+    const adminView = document.getElementById('adminView');
+    const loginError = document.getElementById('loginError');
+    const userIn = document.getElementById('adminUser');
+    const passIn = document.getElementById('adminPass');
+
+    // Kredensial hardcoded sederhana (Karena fitur login via HTML saja)
+    const USER = 'osissman3garut';
+    const PASS = 'osis59keren';
+
+    function doLogin() {
+      if (userIn.value === USER && passIn.value === PASS) {
+        loginView.style.display = 'none';
+        adminView.style.display = 'block';
+        loginError.style.display = 'none';
+      } else {
+        loginError.style.display = 'block';
+      }
+    }
+
+    btnLogin.addEventListener('click', doLogin);
+    
+    passIn.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') doLogin();
+    });
+    
+    userIn.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') passIn.focus();
+    });
+
+    btnLogout.addEventListener('click', function() {
+      userIn.value = '';
+      passIn.value = '';
+      loginView.style.display = 'block';
+      adminView.style.display = 'none';
+    });
+  </script>
+</body>
+</html>
