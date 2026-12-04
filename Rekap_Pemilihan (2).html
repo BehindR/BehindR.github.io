@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Hitung Suara Pemilos SMAN 3 Garut</title>
+  <!-- Preconnect ke server Google Apps Script agar koneksi pertama lebih cepat -->
+  <link rel="preconnect" href="https://script.google.com" crossorigin />
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin />
+  <style>
+    :root {
+      --navy-950: #061428;
+      --navy-900: #0b2242;
+      --navy-800: #123463;
+      --navy-700: #1b4a8a;
+      --gold-accent: #f5b700;
+      --surface-glass: rgba(255, 255, 255, 0.94);
+      --surface-border: rgba(255, 255, 255, 0.65);
+      --text-main: #0f172a;
+
+      --status-blue-text: #1d4ed8;
+      --status-blue-bg: rgba(219, 234, 254, 0.92);
+      --status-blue-border: #93c5fd;
+
+      --status-amber-text: #b45309;
+      --status-amber-bg: rgba(254, 243, 199, 0.95);
+      --status-amber-border: #fcd34d;
+
+      --status-green-text: #15803d;
+      --status-green-bg: rgba(220, 252, 231, 0.95);
+      --status-green-border: #86efac;
+
+      --status-red-text: #b91c1c;
+      --status-red-bg: rgba(254, 226, 226, 0.95);
+      --status-red-border: #fca5a5;
+
+      --btn-success-from: #16a34a;
+      --btn-success-to: #22c5e;
+      --btn-danger-from: #dc2626;
+      --btn-danger-to: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.22), transparent 38%),
+        radial-gradient(circle at 85% 20%, rgba(245, 183, 0, 0.16), transparent 35%),
+        linear-gradient(155deg, var(--navy-950) 0%, var(--navy-900) 45%, var(--navy-800) 100%);
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-container[hidden] {
+      display: none;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    .header-card {
+      background: linear-gradient(135deg, rgba(11, 34, 66, 0.9), rgba(27, 74, 138, 0.86));
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 22px;
+      padding: 22px 20px;
+      text-align: center;
+      color: #ffffff;
+      box-shadow: 0 18px 40px rgba(3, 12, 27, 0.35);
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #38bdf8, var(--gold-accent), #38bdf8);
+    }
+
+    .school-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fef08a;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      margin-bottom: 10px;
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: clamp(1.3rem, 4vw, 1.85rem);
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+
+    .status-wrapper {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 9px 16px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      line-height: 1.35;
+      border: 1px solid transparent;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+      max-width: 100%;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background-color: currentColor;
+    }
+
+    .status-ready {
+      color: var(--status-blue-text);
+      background-color: var(--status-blue-bg);
+      border-color: var(--status-blue-border);
+    }
+
+    .status-sending {
+      color: var(--status-amber-text);
+      background-color: var(--status-amber-bg);
+      border-color: var(--status-amber-border);
+    }
+
+    .status-sending .status-dot {
+      animation: pulse 0.8s infinite ease-in-out;
+    }
+
+    .status-success {
+      color: var(--status-green-text);
+      background-color: var(--status-green-bg);
+      border-color: var(--status-green-border);
+    }
+
+    .status-error {
+      color: var(--status-red-text);
+      background-color: var(--status-red-bg);
+      border-color: var(--status-red-border);
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.75); }
+    }
+
+    .election-section {
+      margin-bottom: 26px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding: 0 4px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #f8fafc;
+      letter-spacing: 0.01em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title::before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 22px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, var(--gold-accent), #38bdf8);
+    }
+
+    .section-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .cards-grid.grid-2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .cards-grid.grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    /* Hapus backdrop-filter pada banyak kartu agar rendering GPU di HP lebih ringan */
+    .candidate-card {
+      background: var(--surface-glass);
+      border: 1px solid var(--surface-border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 8px 20px rgba(6, 20, 40, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .candidate-name {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--navy-900);
+      line-height: 1.25;
+    }
+
+    .local-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--navy-700);
+      background: rgba(27, 74, 138, 0.12);
+      padding: 4px 10px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .button-row {
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 13px;
+      min-height: 54px;
+      padding: 12px 10px;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #ffffff;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      transition: transform 0.06s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn-plus {
+      width: 75%;
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      box-shadow: 0 5px 14px rgba(22, 163, 74, 0.3);
+    }
+
+    .btn-minus {
+      width: 20%;
+      background: linear-gradient(135deg, #dc2626, #ef4444);
+      box-shadow: 0 5px 14px rgba(220, 38, 38, 0.25);
+    }
+
+    .access-denied-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background: #fef2f2;
+    }
+
+    .access-denied-text {
+      margin: 0;
+      color: #dc2626;
+      font-size: clamp(1.5rem, 5vw, 2.4rem);
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .footer-bar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .footer-note {
+      text-align: center;
+      color: rgba(226, 232, 240, 0.82);
+      font-size: 0.8rem;
+      margin: 0;
+    }
+
+    .btn-reset-local {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #e2e8f0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <main id="appContainer" class="app-container" hidden>
+    <header class="header-card">
+      <div class="school-badge">Live Count Panitia • SMANTIG</div>
+      <h1 class="header-title">Panel Hitung Suara Pemilos SMAN 3 Garut</h1>
+      <div class="status-wrapper">
+        <div id="statusSistem" class="status-pill status-ready" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="statusText">Sistem Siap (Mode Cepat Aktif)</span>
+        </div>
+      </div>
+    </header>
+
+    <div id="sectionsRoot"></div>
+
+    <div class="footer-bar">
+      <p class="footer-note">Klik dapat dilakukan berturut-turut tanpa menunggu loading. Data otomatis disinkronkan ke server.</p>
+      <button type="button" id="btnResetLocal" class="btn-reset-local">Reset Penghitung Sesi Lokal</button>
+    </div>
+  </main>
+
+  <script>
+    // 1. Kunci Keamanan
+    const PIN_PANITIA = "SMANTIG26";
+    const inputPin = prompt("Masukkan PIN Panitia untuk mengakses Panel Pemilos:");
+    const isAuthorized = inputPin === PIN_PANITIA;
+
+    if (!isAuthorized) {
+      document.body.innerHTML =
+        '<div class="access-denied-screen">' +
+          '<h1 class="access-denied-text">Akses Ditolak. Silakan muat ulang halaman.</h1>' +
+        '</div>';
+    } else {
+      document.getElementById("appContainer").hidden = false;
+    }
+
+    // 2. Konfigurasi URL Google Apps Script Web App
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzw0ikz4yv3GBiaLUW_tgG6di718OYFM6j8LTLChhG_yZdIuSnLUw_o4GBwFQss8KjJ/exec";
+
+    // 3. Daftar Seksi & Kandidat
+    const DAFTAR_PEMILIHAN = [
+      {
+        judul: "Pemilihan OSIS",
+        kategori: "OSIS",
+        kolomGrid: "grid-2",
+        kandidat: ["Paslon 1", "Paslon 2", "Paslon 3", "Paslon 4"]
+      },
+      {
+        judul: "Pemilihan MPS",
+        kategori: "MPS",
+        kolomGrid: "grid-3",
+        kandidat: ["Paslon 1", "Paslon 2", "Paslon 3"]
+      }
+    ];
+
+    // State Antrean & Penghitung Sesi Lokal (persisten jika halaman tak sengaja ter-refresh)
+    const STORAGE_QUEUE_KEY = "pemilos_sync_queue_v1";
+    const STORAGE_COUNT_KEY = "pemilos_local_counts_v1";
+
+    let antreanKirim = JSON.parse(localStorage.getItem(STORAGE_QUEUE_KEY) || "[]");
+    let hitunganLokal = JSON.parse(localStorage.getItem(STORAGE_COUNT_KEY) || "{}");
+    let sedangSinkron = false;
+    let timerDebounce = null;
+    const elemenCounterMap = {};
+
+    function simpanStateLokal() {
+      localStorage.setItem(STORAGE_QUEUE_KEY, JSON.stringify(antreanKirim));
+      localStorage.setItem(STORAGE_COUNT_KEY, JSON.stringify(hitunganLokal));
+    }
+
+    function setStatusSistem(pesan, kelasStatus) {
+      const statusBox = document.getElementById("statusSistem");
+      const statusText = document.getElementById("statusText");
+      if (!statusBox || !statusText) return;
+
+      statusBox.className = "status-pill " + kelasStatus;
+      statusText.textContent = pesan;
+    }
+
+    function updateTampilanCounter(kategori, kandidat) {
+      const key = kategori + "::" + kandidat;
+      const el = elemenCounterMap[key];
+      if (el) {
+        const nilai = hitunganLokal[key] || 0;
+        el.textContent = "Sesi ini: " + nilai;
+      }
+    }
+
+    function renderDaftarPemilihan() {
+      const root = document.getElementById("sectionsRoot");
+      if (!root) return;
+
+      const fragment = document.createDocumentFragment();
+
+      DAFTAR_PEMILIHAN.forEach(function (seksi) {
+        const sectionEl = document.createElement("section");
+        sectionEl.className = "election-section";
+
+        const headerEl = document.createElement("div");
+        headerEl.className = "section-header";
+
+        const titleEl = document.createElement("h2");
+        titleEl.className = "section-title";
+        titleEl.textContent = seksi.judul;
+
+        const tagEl = document.createElement("span");
+        tagEl.className = "section-tag";
+        tagEl.textContent = seksi.kandidat.length + " Pilihan";
+
+        headerEl.appendChild(titleEl);
+        headerEl.appendChild(tagEl);
+
+        const gridEl = document.createElement("div");
+        gridEl.className = "cards-grid " + seksi.kolomGrid;
+
+        seksi.kandidat.forEach(function (namaKandidat) {
+          const key = seksi.kategori + "::" + namaKandidat;
+
+          const cardEl = document.createElement("article");
+          cardEl.className = "candidate-card";
+
+          const cardTopEl = document.createElement("div");
+          cardTopEl.className = "card-top";
+
+          const nameEl = document.createElement("h3");
+          nameEl.className = "candidate-name";
+          nameEl.textContent = namaKandidat;
+
+          const counterPillEl = document.createElement("span");
+          counterPillEl.className = "local-counter";
+          counterPillEl.textContent = "Sesi ini: " + (hitunganLokal[key] || 0);
+          elemenCounterMap[key] = counterPillEl;
+
+          cardTopEl.appendChild(nameEl);
+          cardTopEl.appendChild(counterPillEl);
+
+          const btnRowEl = document.createElement("div");
+          btnRowEl.className = "button-row";
+
+          const btnPlus = document.createElement("button");
+          btnPlus.type = "button";
+          btnPlus.className = "btn btn-plus";
+          btnPlus.textContent = "+1 Suara";
+          btnPlus.addEventListener("click", function () {
+            tambahKeAntrean(seksi.kategori, namaKandidat, 1);
+          });
+
+          const btnMinus = document.createElement("button");
+          btnMinus.type = "button";
+          btnMinus.className = "btn btn-minus";
+          btnMinus.textContent = "-1";
+          btnMinus.setAttribute("aria-label", "Kurangi 1 suara untuk " + namaKandidat);
+          btnMinus.addEventListener("click", function () {
+            tambahKeAntrean(seksi.kategori, namaKandidat, -1);
+          });
+
+          btnRowEl.appendChild(btnPlus);
+          btnRowEl.appendChild(btnMinus);
+
+          cardEl.appendChild(cardTopEl);
+          cardEl.appendChild(btnRowEl);
+          gridEl.appendChild(cardEl);
+        });
+
+        sectionEl.appendChild(headerEl);
+        sectionEl.appendChild(gridEl);
+        fragment.appendChild(sectionEl);
+      });
+
+      root.appendChild(fragment);
+    }
+
+    // 4. Optimistic UI + Auto-Batching Queue (0ms delay pada tombol)
+    function tambahKeAntrean(kategori, kandidat, jumlah) {
+      if (!isAuthorized) return;
+
+      // Getar ringan (haptic feedback) di HP Android agar terasa responsif
+      if (navigator.vibrate) {
+        navigator.vibrate(25);
+      }
+
+      // 1. Update counter layar seketika (Optimistic UI)
+      const key = kategori + "::" + kandidat;
+      hitunganLokal[key] = (hitunganLokal[key] || 0) + jumlah;
+      updateTampilanCounter(kategori, kandidat);
+
+      // 2. Gabungkan (batch) jika item terakhir di antrean yang belum terkirim adalah kandidat yang sama
+      const itemTerakhir = antreanKirim[antreanKirim.length - 1];
+      if (itemTerakhir && itemTerakhir.kategori === kategori && itemTerakhir.kandidat === kandidat) {
+        itemTerakhir.jumlah += jumlah;
+        // Jika +1 lalu langsung -1 (total 0), batalkan dari antrean agar hemat request
+        if (itemTerakhir.jumlah === 0) {
+          antreanKirim.pop();
+        }
+      } else {
+        antreanKirim.push({
+          kategori: kategori,
+          kandidat: kandidat,
+          jumlah: jumlah
+        });
+      }
+
+      simpanStateLokal();
+
+      const totalPending = antreanKirim.reduce(function (acc, item) {
+        return acc + Math.abs(item.jumlah);
+      }, 0);
+
+      if (totalPending > 0) {
+        setStatusSistem(
+          "Menyinkronkan " + totalPending + " suara di latar belakang...",
+          "status-sending"
+        );
+      } else {
+        setStatusSistem("Semua suara telah tersinkronisasi.", "status-success");
+      }
+
+      // 3. Debounce singkat 250ms agar klik beruntun langsung digabung sebelum dikirim
+      clearTimeout(timerDebounce);
+      timerDebounce = setTimeout(prosesAntrean, 250);
+    }
+
+    async function prosesAntrean() {
+      if (sedangSinkron || antreanKirim.length === 0) return;
+
+      if (!SCRIPT_URL || SCRIPT_URL === "ISI_URL_WEB_APP_ANDA_DISINI") {
+        setStatusSistem("URL Web App belum diatur.", "status-error");
+        return;
+      }
+
+      sedangSinkron = true;
+      // Ambil item paling depan (tanpa menghapus dulu sampai server mengonfirmasi sukses)
+      const paket = { ...antreanKirim[0] };
+
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: "POST",
+          redirect: "follow",
+          keepalive: true,
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(paket)
+        });
+
+        if (!response.ok) {
+          throw new Error("HTTP " + response.status);
+        }
+
+        const result = await response.json();
+        if (!result || result.status !== "sukses") {
+          throw new Error((result && result.message) || "Respons server tidak valid.");
+        }
+
+        // Kurangi jumlah yang sudah berhasil terkirim dari antrean depan
+        if (
+          antreanKirim[0] &&
+          antreanKirim[0].kategori === paket.kategori &&
+          antreanKirim[0].kandidat === paket.kandidat
+        ) {
+          antreanKirim[0].jumlah -= paket.jumlah;
+          if (antreanKirim[0].jumlah === 0) {
+            antreanKirim.shift();
+          }
+        }
+        simpanStateLokal();
+
+        sedangSinkron = false;
+
+        if (antreanKirim.length > 0) {
+          // Langsung lanjutkan item berikutnya tanpa jeda
+          prosesAntrean();
+        } else {
+          const tanda = paket.jumlah > 0 ? "+" + paket.jumlah : String(paket.jumlah);
+          setStatusSistem(
+            "Semua Tersimpan • Terakhir: " + paket.kategori + " - " + paket.kandidat + " (" + tanda + ")",
+            "status-success"
+          );
+        }
+      } catch (err) {
+        sedangSinkron = false;
+        setStatusSistem(
+          "Koneksi lambat/terputus. Mencoba kirim ulang otomatis (" + antreanKirim.length + " paket tertunda)...",
+          "status-error"
+        );
+        // Coba ulang otomatis setelah 2 detik
+        setTimeout(prosesAntrean, 2000);
+      }
+    }
+
+    // Peringatkan panitia jika mencoba menutup browser saat masih ada antrean belum terkirim
+    window.addEventListener("beforeunload", function (e) {
+      if (antreanKirim.length > 0 || sedangSinkron) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
+
+    if (isAuthorized) {
+      renderDaftarPemilihan();
+
+      // Jika ada antrean tertunda dari sesi sebelum refresh, langsung lanjutkan kirim
+      if (antreanKirim.length > 0) {
+        prosesAntrean();
+      }
+
+      document.getElementById("btnResetLocal").addEventListener("click", function () {
+        if (antreanKirim.length > 0) {
+          alert("Tunggu hingga status berwarna hijau (semua data tersinkronisasi) sebelum mereset hitungan lokal.");
+          return;
+        }
+        if (confirm("Reset angka penghitung sesi lokal di layar ini menjadi 0? (Data di Google Sheets tidak berubah)")) {
+          hitunganLokal = {};
+          simpanStateLokal();
+          DAFTAR_PEMILIHAN.forEach(function (seksi) {
+            seksi.kandidat.forEach(function (nama) {
+              updateTampilanCounter(seksi.kategori, nama);
+            });
+          });
+          setStatusSistem("Penghitung sesi lokal direset. Sistem siap.", "status-ready");
+        }
+      });
+    }
+  </script>
+</body>
+</html>
